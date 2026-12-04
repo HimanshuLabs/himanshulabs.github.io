@@ -16,7 +16,7 @@ export const site = {
   resume: "/resume.pdf",
   // Image shown when a page link is shared (LinkedIn, WhatsApp), for example "/og.png" in public/.
   // About 1200 x 630 pixels. Leave empty to share links without an image.
-  shareImage: "",
+  shareImage: "/og.png",
   // Browser tab icon in public/, for example "/favicon.png". Leave empty for the browser's default.
   icon: "",
 };
