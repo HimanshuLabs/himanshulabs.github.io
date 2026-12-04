@@ -8,6 +8,15 @@ const { title, description, path = "/", tone = "" } = Astro.props;
 const fullTitle = title ? `${title} | ${site.name}` : `${site.name}, ${site.role}`;
 const canonical = new URL(path, site.url).href;
 const card = site.shareImage ? new URL(site.shareImage, site.url).href : "";
+// Tells search engines who the site is about and which profiles are the same person.
+const person = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: site.name,
+  jobTitle: site.role,
+  url: site.url,
+  sameAs: [site.linkedin, site.github],
+};
 ---
 <!doctype html>
 <html lang="en">
@@ -17,14 +26,17 @@ const card = site.shareImage ? new URL(site.shareImage, site.url).href : "";
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
     {site.icon && <link rel="icon" href={site.icon} />}
     <meta name="theme-color" content="#17123f" />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     {card && <meta property="og:image" content={card} />}
     <meta name="twitter:card" content={card ? "summary_large_image" : "summary"} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(person)} />
     <script is:inline>
       document.documentElement.classList.add("js");
     </script>
