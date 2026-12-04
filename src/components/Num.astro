@@ -1,0 +1,5 @@
+---
+// A figure that can be shown in Indian or international digit grouping.
+const { lakh, intl = "" } = Astro.props;
+---
+{intl ? <span data-lakh={lakh} data-intl={intl}>{lakh}</span> : <span>{lakh}</span>}

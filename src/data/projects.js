@@ -1,0 +1,245 @@
+// The four pipelines, in the order the data moves through them.
+// Every figure here is taken from the repository's README on main.
+// Counts use Indian digit grouping; "plain" is the same number in international grouping.
+
+const gh = (repo) => `https://github.com/HimanshuLabs/${repo}`;
+
+export const projects = [
+  {
+    slug: "batch-lakehouse-marketing-analytics",
+    color: "lake",
+    takes: "Synthetic shop data in dated batches",
+    gives: "Export of customers and products, and the reporting marts",
+    repo: "Batch-Lakehouse-Marketing-Analytics",
+    github: gh("Batch-Lakehouse-Marketing-Analytics"),
+    short: "Batch lakehouse and warehouse",
+    summary:
+      "Builds the shop every other pipeline reads: raw files through Bronze, Silver and Gold, into a PostgreSQL warehouse with history, dbt models and Power BI reports.",
+    station: {
+      figure: "4,00,000",
+      plain: "400,000",
+      unit: "customers",
+      line: "about 79 lakh web events and 13 lakh orders",
+      checks: "29 reconciliation checks and 20 mart checks pass",
+    },
+    handoff: "export of customers and products",
+    problem:
+      "A marketing team needs revenue, campaign, product and customer reports it can trust, including what a customer looked like on the day of each order. This pipeline takes raw shop data to reporting marts and keeps that history correct.",
+    path: [
+      ["Generate", "Synthetic customers, products, campaigns, orders, ad spend and web events, in dated batches"],
+      ["Bronze", "Parquet with ingestion metadata, row counts checked"],
+      ["Silver", "Cleaning, typing and dedup; invalid rows go to quarantine, and Bronze = Silver + quarantine + dropped duplicates"],
+      ["Gold", "Dimensions, facts and marts"],
+      ["History", "SCD Type 0, 1 and 2 attributes on customer, product and campaign; facts join to the version of their time"],
+      ["Warehouse", "PostgreSQL staging, star schema, marts and audit schemas, each build published atomically"],
+      ["dbt", "24 models and 82 tests over the warehouse and marts"],
+      ["Reports", "CSV exports served from S3 to Power BI Online"],
+    ],
+    numbers: [
+      ["4,00,000", "400,000", "customers in the scale run"],
+      ["about 79 lakh", "about 7.9 million", "web events"],
+      ["about 13 lakh", "about 1.3 million", "orders"],
+      ["4,04,800", "404,800", "customer versions in dim_customer"],
+      ["20", "", "tasks in the Airflow DAG"],
+      ["88.6 min", "", "warehouse build at scale"],
+    ],
+    checks: [
+      "29 warehouse reconciliation checks and 20 mart checks must pass.",
+      "A rerun of a batch leaves the lake and the warehouse unchanged.",
+      "CI runs every task of the DAG, in DAG order, for two batches against PostgreSQL in Docker.",
+      "The scale run was made once, by hand, on one machine with 16 threads. CI runs the default 500-customer shop.",
+    ],
+    hard: {
+      title: "The warehouse build took 397 minutes",
+      rows: [
+        ["Problem", "The first full run at 4,00,000 customers spent 397.4 minutes in the warehouse build alone."],
+        ["Fix", "Eight commits, each proven to give the same output at the default size before the next one went in."],
+        ["Result", "88 minutes on the same data. Warehouse, marts and reports matched the earlier build row for row, compared by a fingerprint of 965 lines, apart from five function definitions changed on purpose."],
+      ],
+    },
+    stack: ["PySpark 4.1", "Parquet", "DuckDB", "PostgreSQL 16", "dbt", "Airflow 3.2", "Power BI Online", "AWS S3", "Terraform", "Docker", "GitHub Actions"],
+    // [file in public/images/<slug>/, caption, width, height]
+    // Airflow: the two scheduler runs of 13 and 14 November 2026.
+    // Power BI: reports refreshed on 25 November 2026 with the 4,00,000-customer data.
+    images: [
+      ["airflow-dag-runs.png", "Airflow: two runs of the 20-task DAG, every task successful", 1862, 1078],
+      ["power-bi-dashboard.png", "Power BI dashboard: tiles pinned from every report", 812, 1079],
+      ["power-bi-executive-overview.png", "Executive overview: revenue, spend, ROAS and orders by channel", 1805, 743],
+      ["power-bi-revenue-trends.png", "Revenue trends: daily net revenue for the 4,00,000-customer shop", 1805, 743],
+      ["power-bi-campaign-performance.png", "Campaign performance: spend, revenue and ROAS by campaign", 1805, 743],
+      ["power-bi-spend-vs-revenue.png", "Spend against revenue for every campaign", 1805, 743],
+      ["power-bi-product-performance.png", "Product performance: revenue by category and product", 1805, 743],
+      ["power-bi-customer-360.png", "Customer 360: customers by value segment and membership tier", 1805, 743],
+      ["power-bi-marketing-funnel.png", "Marketing funnel: events, sessions, purchases and conversion rate", 1805, 743],
+      ["power-bi-data-quality.png", "Data quality: pipeline checks and reconciliation by layer", 1805, 743],
+    ],
+    video: "",
+  },
+  {
+    slug: "real-time-personalization-pipeline",
+    color: "stream",
+    takes: "The lakehouse's export of customers and products",
+    gives: "One feature row per user, over an API",
+    repo: "Real-time-personalization-pipeline",
+    github: gh("Real-time-personalization-pipeline"),
+    short: "Streaming features and API",
+    summary:
+      "The shop's live clickstream: Kafka events validated by Spark Structured Streaming, turned into one feature row per user and served over an API.",
+    station: {
+      figure: "39,71,944",
+      plain: "3,971,944",
+      unit: "events",
+      line: "features for 3,83,965 users, none lost on the way",
+      checks: "31 of 31 checks pass",
+    },
+    handoff: "user features and warehouse marts",
+    problem:
+      "Personalization needs fresh features per user, and the API must never read a half-written table. Events are landed and validated continuously; features are computed in batch and published in one transaction.",
+    path: [
+      ["Produce", "Session-based events for the lakehouse's own customers and products, keyed by user_id"],
+      ["Kafka", "Topic user_events, 3 partitions"],
+      ["Validate", "Spark Structured Streaming parses each event; valid ones go to Bronze, invalid ones to a dead-letter topic"],
+      ["Silver", "Dedup by event_id, joined to user and product dimensions"],
+      ["Gold", "One row per user: counts, spend, sessions, recency"],
+      ["Publish", "Staging table, validated, swapped into the live table in one PostgreSQL transaction"],
+      ["Serve", "FastAPI, paged GET /features"],
+    ],
+    numbers: [
+      ["39,71,944", "3,971,944", "events in Kafka, Bronze and Silver"],
+      ["3,83,965", "383,965", "active users with a feature row"],
+      ["6,52,740", "652,740", "sessions"],
+      ["0", "", "events in the dead-letter topic"],
+      ["338", "", "tests"],
+      ["31 of 31", "", "scale checks passed"],
+    ],
+    checks: [
+      "The producer's delivered count equals the Kafka end offsets, and Bronze has exactly one row per Kafka record.",
+      "Silver has the same row count as Bronze, with no missing user or product reference.",
+      "Gold has one row per active user, and their event totals add up to the Bronze row count.",
+      "The published PostgreSQL table equals Gold on every column of every row, compared in both directions.",
+      "The API was walked end to end: 3,83,965 users.",
+    ],
+    hard: {
+      title: "The stream crashed on restart",
+      rows: [
+        ["Problem", "After a clean stop, restarting the stream crashed. It is a Spark 4.1 issue (apache/spark #55236)."],
+        ["Fix", "A checkpoint repair step that runs before a restart, so the stream resumes from its checkpoints."],
+        ["Result", "Bronze gets no duplicates and no gaps across a restart, because Spark's file sink is exactly-once. The dead-letter sink is at-least-once, and the README says so."],
+      ],
+    },
+    stack: ["Kafka 4.1", "Spark Structured Streaming 4.1", "Parquet", "PostgreSQL 16", "FastAPI", "Airflow 3.2", "Prometheus", "Grafana", "Docker Compose", "GitHub Actions"],
+    images: [],
+    video: "",
+  },
+  {
+    slug: "ml-pipeline-anomaly-detection",
+    color: "signal",
+    takes: "User features and warehouse marts",
+    gives: "Model registry, anomalies and drift",
+    repo: "ML-Pipeline-Anomaly-Detection",
+    github: gh("ML-Pipeline-Anomaly-Detection"),
+    short: "Anomaly detection and model operations",
+    summary:
+      "Turns the two upstream pipelines' data into validated features, trains versioned Isolation Forest models, scores in batch and online, watches drift and can roll back.",
+    station: {
+      figure: "11,85,050",
+      plain: "1,185,050",
+      unit: "rows scored",
+      line: "59,255 anomalies, model v008 in production",
+      checks: "14 of 14 checks pass",
+    },
+    handoff: "model registry, anomalies and drift",
+    problem:
+      "A model is only useful if you know which version is live, what it was trained on and how to go back. This pipeline treats the model as a production artifact: versioned, tracked, monitored and reversible.",
+    path: [
+      ["Extract", "Read-only reads of the personalization features and the lakehouse marts"],
+      ["Validate", "Schema, types, nulls and ranges checked before training and before scoring"],
+      ["Snapshot", "A content-hashed training snapshot, so a model can be traced to its data"],
+      ["Train", "One Isolation Forest per entity type: 6 segments, 52 features"],
+      ["Register", "Model registry and one active-model pointer in PostgreSQL; MLflow records each run"],
+      ["Score", "Batch inference and an online FastAPI endpoint"],
+      ["Watch", "Drift checks, Prometheus metrics, Grafana dashboards, alert events"],
+      ["Roll back", "Token-protected endpoint with a dry run; every API replica follows the pointer"],
+    ],
+    numbers: [
+      ["11,85,050", "1,185,050", "rows in the latest batch run"],
+      ["59,255", "", "anomalies flagged"],
+      ["6", "", "entity types, one model each"],
+      ["52", "", "features"],
+      ["26 of 26", "", "promotion gate checks for v008"],
+      ["14 of 14", "", "scale checks passed"],
+    ],
+    checks: [
+      "v008 passed a 26-check gate before it was promoted; v007 is its rollback target.",
+      "Kubernetes manifests were validated live on a local kind cluster: two replicas on the database pointer, network-policy deny checks, HPA, non-root read-only pods.",
+      "Fault injection on v008's training snapshot: synthetic faults were flagged at 0.0755 to 0.4075 per segment and fault in customer, user and web_customer, against a clean flag rate of 0.0500.",
+      "There are no verified anomaly labels, so the repository claims no precision or recall.",
+      "CI runs 777 tests at the default size.",
+    ],
+    hard: {
+      title: "The first model learned the wrong thing",
+      rows: [
+        ["Problem", "A single Isolation Forest over all rows learned the entity type instead of anomalies."],
+        ["Fix", "Segmented models: one Isolation Forest per entity type, each with its own features and baseline."],
+        ["Result", "Six segments and 52 features since v004. The single model is retired and can never be a rollback target for a segmented one."],
+      ],
+    },
+    stack: ["scikit-learn", "FastAPI", "PostgreSQL 16", "MLflow", "Prometheus", "Grafana", "Docker", "Kubernetes (kind)", "GitHub Actions"],
+    images: [],
+    video: "",
+  },
+  {
+    slug: "ai-decision-intelligence-layer",
+    color: "evidence",
+    takes: "Registry, anomalies, drift, user features and reporting marts",
+    gives: "Evidence with citations, and grounded answers",
+    repo: "AI-Decision-Intelligence-Layer",
+    github: gh("AI-Decision-Intelligence-Layer"),
+    short: "Retrieval and grounded answers",
+    summary:
+      "A retrieval layer over the platform's records. It returns the evidence first, answers only from what it retrieved, and says so when there is not enough.",
+    station: {
+      figure: "4,794",
+      plain: "",
+      unit: "documents indexed",
+      line: "bounded reads of the three pipelines upstream",
+      checks: "off-topic questions refused 43 of 43",
+    },
+    handoff: "",
+    problem:
+      "People ask questions about the platform: which model is live, what drifted, what a user's features are. An answer is worth something only if it can be traced to a record, so retrieval is the evidence layer and any language model comes after it.",
+    path: [
+      ["Read", "Bounded, read-only slices of the upstream pipelines, each reported as truncated or not"],
+      ["Document", "Deterministic documents from structured records, validated and SHA-256 hashed"],
+      ["Chunk and embed", "Chunks with lineage, deterministic local embeddings"],
+      ["Index", "Local vector index with incremental watermarks"],
+      ["Retrieve", "Vector, keyword and hybrid search with reciprocal-rank fusion, metadata filters and reranking"],
+      ["Answer", "Only after retrieval returns usable evidence; otherwise an explicit insufficient-evidence outcome"],
+    ],
+    numbers: [
+      ["4,794", "", "documents in the local index of 1 December 2026"],
+      ["46", "", "index checks passed on the 30 November build"],
+      ["43 of 43", "", "off-topic questions refused"],
+      ["6 of 6", "", "question injections refused"],
+      ["24 of 24", "", "holdout on-topic questions answered"],
+      ["2,591", "", "tests"],
+    ],
+    checks: [
+      "POST /retrieve is evidence-only and never calls a language model.",
+      "POST /answer retrieves first; the provider is used only if a result clears the relevance floor.",
+      "On the index of 1 December 2026 the labelled tuning questions gave on-topic 56 of 57, mean reciprocal rank 0.9868.",
+      "The default answer provider is a deterministic mock. Ollama is optional and local.",
+    ],
+    hard: {
+      title: "Refusing is part of the job",
+      rows: [
+        ["Problem", "A retrieval system that always answers will answer questions it has no evidence for."],
+        ["Fix", "A server-side relevance floor and a grounding check between retrieval and the answer."],
+        ["Result", "Off-topic questions refused 43 of 43 and injections 6 of 6 on the tuning set; on the holdout, 24 of 24 on-topic answered and 23 of 24 off-topic refused."],
+      ],
+    },
+    stack: ["FastAPI", "NumPy vector index", "Hybrid retrieval", "Airflow", "Prometheus", "Grafana", "Docker", "Kubernetes (kind)", "Ollama (optional)", "GitHub Actions"],
+    images: [],
+    video: "",
+  },
+];

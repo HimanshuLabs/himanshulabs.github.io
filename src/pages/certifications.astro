@@ -1,0 +1,27 @@
+---
+import Base from "../layouts/Base.astro";
+import CertList from "../components/CertList.astro";
+import { certifications, assessments } from "../data/certifications.js";
+---
+<Base
+  title="Certifications"
+  description="Data engineering certifications from AWS, Databricks, Microsoft and the Linux Foundation."
+  path="/certifications/"
+>
+  <section class="band">
+    <div class="wrap">
+      <h1>Certifications</h1>
+    </div>
+  </section>
+
+  <section class="wrap" style="margin-top:2.5rem">
+    <CertList items={certifications} layout="cards" />
+  </section>
+
+  {assessments.length > 0 && (
+    <section class="block wrap">
+      <h2>Skill assessments</h2>
+      <CertList items={assessments} />
+    </section>
+  )}
+</Base>

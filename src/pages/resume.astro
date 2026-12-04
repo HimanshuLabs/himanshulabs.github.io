@@ -1,0 +1,115 @@
+---
+import fs from "node:fs";
+import path from "node:path";
+import Base from "../layouts/Base.astro";
+import { site } from "../data/site.js";
+import { resume } from "../data/resume.js";
+import { projects } from "../data/projects.js";
+import { certifications } from "../data/certifications.js";
+
+// The download button shows only when the PDF is in public/.
+const hasPdf = site.resume && fs.existsSync(path.join(process.cwd(), "public", site.resume));
+const tel = site.phone ? `tel:${site.phone.replace(/[^+\d]/g, "")}` : "";
+const bySlug = Object.fromEntries(projects.map((p) => [p.slug, p]));
+const verifyFor = (match) => (match ? (certifications.find((c) => c.name.includes(match)) || {}).verify || "" : "");
+---
+<Base title="Resume" description={resume.summary.slice(0, 155)} path="/resume/">
+  <section class="band resume-head">
+    <div class="wrap">
+      <h1>{site.name}</h1>
+      <p class="hero-sub">{resume.roleLine}</p>
+      <p class="hero-links">
+        {site.phone && <a href={tel}>{site.phone}</a>}
+        {site.email && <a href={`mailto:${site.email}`}>{site.email}</a>}
+        <a href={site.linkedin}>linkedin.com/in/himanshu-chyelike</a>
+        <a href={site.github}>github.com/HimanshuLabs</a>
+      </p>
+      {hasPdf && (
+        <p class="no-print"><a class="go on-band" href={site.resume} download="Himanshu_Chyelike_Data_Engineer.pdf">Download PDF</a></p>
+      )}
+    </div>
+  </section>
+
+  <div class="wrap resume">
+    <section>
+      <h2>Professional summary</h2>
+      <p>{resume.summary}</p>
+    </section>
+
+    <section>
+      <h2>Education</h2>
+      <div class="resume-row">
+        <strong>{resume.education.school}</strong>
+        <span>{resume.education.years}</span>
+      </div>
+      <div class="resume-row">
+        <span>{resume.education.degree}</span>
+        <span>{resume.education.place}</span>
+      </div>
+    </section>
+
+    <section>
+      <h2>Technical skills</h2>
+      <dl class="resume-skills">
+        {resume.skills.map(([k, v]) => (
+          <>
+            <dt>{k}</dt>
+            <dd>{v}</dd>
+          </>
+        ))}
+      </dl>
+    </section>
+
+    <section>
+      <h2>Projects</h2>
+      {resume.projects.map((r) => {
+        const p = bySlug[r.slug];
+        return (
+          <article class={`resume-item c-${p.color}`}>
+            <div class="resume-row">
+              <h3><a href={`/platform/${p.slug}/`}>{r.title}</a></h3>
+              <span>{r.tech}</span>
+            </div>
+            <ul>
+              {r.points.map((t) => <li>{t}</li>)}
+            </ul>
+            <p class="resume-links">
+              <a href={`/platform/${p.slug}/`} class="no-print">Pipeline page</a>
+              <a href={p.github}>{p.github.replace("https://", "")}</a>
+            </p>
+          </article>
+        );
+      })}
+    </section>
+
+    <section>
+      <h2>Work experience</h2>
+      {resume.experience.map((e) => (
+        <article class="resume-item">
+          <div class="resume-row">
+            <h3>{e.title}</h3>
+            <span>{e.dates}</span>
+          </div>
+          <ul>
+            {e.points.map((t) => <li>{t}</li>)}
+          </ul>
+        </article>
+      ))}
+    </section>
+
+    <section>
+      <h2>Certifications & achievements</h2>
+      <ul class="resume-certs">
+        {resume.certifications.map((c) => {
+          const v = verifyFor(c.match);
+          return (
+            <li>
+              {c.name}
+              {v && <a class="no-print" href={v} target="_blank" rel="noopener noreferrer">Verify</a>}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  </div>
+</Base>

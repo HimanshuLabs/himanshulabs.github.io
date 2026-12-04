@@ -1,0 +1,52 @@
+---
+// Certifications as cards (the Certifications page) or as a compact list (the home page).
+// A badge shows when its file exists in public/images/certifications/ under the name in
+// certifications.js, as .png, .webp, .jpg or .svg. The Verify button shows when there is a link.
+import fs from "node:fs";
+import path from "node:path";
+
+const { items, layout = "list", colours = ["lake", "stream", "signal", "evidence"] } = Astro.props;
+
+const exts = [".png", ".webp", ".jpg", ".jpeg", ".svg"];
+function badgeUrl(name) {
+  if (!name) return "";
+  for (const ext of exts) {
+    if (fs.existsSync(path.join(process.cwd(), "public", "images", "certifications", name + ext))) {
+      return `/images/certifications/${name}${ext}`;
+    }
+  }
+  return "";
+}
+
+const rows = items.map((c, i) => ({ ...c, img: badgeUrl(c.badge), colour: colours[i % colours.length] }));
+const size = layout === "cards" ? 112 : 44;
+---
+<ul class={layout === "cards" ? "cert-cards" : "certs"}>
+  {rows.map((c) => (
+    <li class={`c-${c.colour}${c.img ? " has-badge" : ""}`}>
+      {c.img && (
+        <span class="badge">
+          <img src={c.img} alt={`${c.name} badge`} width={size} height={size} loading="lazy" />
+        </span>
+      )}
+      <div class="cert-text">
+        <strong>
+          {c.name.split(/(\([A-Z]+-\d+\))/).map((part) =>
+            /^\([A-Z]+-\d+\)$/.test(part) ? <span class="nowrap">{part}</span> : part
+          )}
+        </strong>
+        <small>{c.issuer}</small>
+      </div>
+      {c.verify && (
+        <a class="verify" href={c.verify} target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 16 16" aria-hidden="true" width="16" height="16">
+            <circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.6" />
+            <path d="M4.8 8.2l2.1 2.1 4.3-4.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          Verify
+          <span class="sr-only">{c.name} (opens the issuer's credential page in a new tab)</span>
+        </a>
+      )}
+    </li>
+  ))}
+</ul>

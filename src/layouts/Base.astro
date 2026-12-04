@@ -1,0 +1,94 @@
+---
+import "@fontsource-variable/bricolage-grotesque";
+import "@fontsource-variable/hanken-grotesk";
+import "../styles/global.css";
+import { site } from "../data/site.js";
+
+const { title, description, path = "/", tone = "" } = Astro.props;
+const fullTitle = title ? `${title} | ${site.name}` : `${site.name}, ${site.role}`;
+const canonical = new URL(path, site.url).href;
+const card = site.shareImage ? new URL(site.shareImage, site.url).href : "";
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {site.icon && <link rel="icon" href={site.icon} />}
+    <meta name="theme-color" content="#17123f" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    {card && <meta property="og:image" content={card} />}
+    <meta name="twitter:card" content={card ? "summary_large_image" : "summary"} />
+    <script is:inline>
+      document.documentElement.classList.add("js");
+    </script>
+  </head>
+  <body class={tone ? `tone-${tone}` : ""}>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="top">
+      <div class="wrap top-row">
+        <a class="top-name" href="/">{site.name}</a>
+        <nav aria-label="Main">
+          <a href="/#platform">Platform</a>
+          <a href="/certifications/">Certifications</a>
+          <a href="/resume/">Resume</a>
+          <a href={site.github}>GitHub</a>
+        </nav>
+        <div class="digits" role="group" aria-labelledby="digits-label">
+          <span id="digits-label">Number format</span>
+          <span class="digits-switch">
+            <button type="button" data-digits="lakh" aria-pressed="true" title="Indian grouping: 4,00,000">Indian</button>
+            <button type="button" data-digits="intl" aria-pressed="false" title="International grouping: 400,000">International</button>
+          </span>
+        </div>
+      </div>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer class="foot">
+      <div class="wrap foot-row">
+        <p>{site.name}, {site.location}</p>
+        <p class="foot-links">
+          {site.email && <a href={`mailto:${site.email}`}>{site.email}</a>}
+          {site.phone && <a href={`tel:${site.phone.replace(/[^+\d]/g, "")}`}>{site.phone}</a>}
+          <a href={site.linkedin}>LinkedIn</a>
+          <a href={site.github}>GitHub</a>
+        </p>
+      </div>
+    </footer>
+    <script is:inline>
+      (function () {
+        var KEY = "digits";
+        var buttons = document.querySelectorAll("[data-digits]");
+        function apply(mode) {
+          document.querySelectorAll("[data-lakh]").forEach(function (el) {
+            el.textContent = mode === "intl" ? el.dataset.intl : el.dataset.lakh;
+          });
+          buttons.forEach(function (b) {
+            b.setAttribute("aria-pressed", String(b.dataset.digits === mode));
+          });
+        }
+        var saved = "lakh";
+        try {
+          saved = localStorage.getItem(KEY) || "lakh";
+        } catch (e) {}
+        apply(saved);
+        buttons.forEach(function (b) {
+          b.addEventListener("click", function () {
+            apply(b.dataset.digits);
+            try {
+              localStorage.setItem(KEY, b.dataset.digits);
+            } catch (e) {}
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>

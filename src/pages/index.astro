@@ -1,0 +1,198 @@
+---
+import Base from "../layouts/Base.astro";
+import Num from "../components/Num.astro";
+import CertList from "../components/CertList.astro";
+import { site } from "../data/site.js";
+import { projects } from "../data/projects.js";
+import { certifications } from "../data/certifications.js";
+
+const description =
+  "Data engineer. One synthetic shop of 4,00,000 customers followed through four connected pipelines: batch lakehouse, streaming features, anomaly detection and retrieval.";
+---
+<Base description={description} path="/">
+  <section class="hero">
+    <div class="wrap">
+      <h1>One shop's data, followed through four pipelines.</h1>
+      <p class="hero-sub">
+        I'm {site.name.split(" ")[0]}, a data engineer in {site.location.split(",")[0]}. I built a batch lakehouse, a
+        streaming feature pipeline, an anomaly detection service and a retrieval layer as one platform, then ran
+        it end to end on a shop of 4 lakh customers and checked every hand-off.
+      </p>
+      <p class="hero-links">
+        <a href={site.github}>Code on GitHub</a>
+        <a href={site.linkedin}>LinkedIn</a>
+        <a href="/resume/">Resume</a>
+        {site.email && <a href={`mailto:${site.email}`}>{site.email}</a>}
+        {site.phone && <a href={`tel:${site.phone.replace(/[^+\d]/g, "")}`}>{site.phone}</a>}
+      </p>
+
+      <div class="journey" id="platform" data-journey>
+        <div class="rail" aria-hidden="true">
+          {projects.map((p) => <i class={`c-${p.color}`} />)}
+          <span class="token"></span>
+        </div>
+
+        <div class="stops" role="tablist" aria-label="The four pipelines, in the order the data moves">
+          {projects.map((p, i) => (
+            <button
+              class={`stop c-${p.color}`}
+              type="button"
+              role="tab"
+              id={`stop-${i}`}
+              aria-controls={`panel-${i}`}
+              aria-selected={i === 0 ? "true" : "false"}
+              tabindex={i === 0 ? "0" : "-1"}
+            >
+              <small>{p.short}</small>
+              <b><Num lakh={p.station.figure} intl={p.station.plain} /></b>
+            </button>
+          ))}
+        </div>
+
+        {projects.map((p, i) => (
+          <article
+            class={`panel c-${p.color}`}
+            role="tabpanel"
+            id={`panel-${i}`}
+            aria-labelledby={`stop-${i}`}
+            hidden={i !== 0}
+          >
+            <div>
+              <p class="panel-figure"><Num lakh={p.station.figure} intl={p.station.plain} /></p>
+              <p class="panel-unit">{p.station.unit}</p>
+              <p class="panel-line">{p.station.line}</p>
+            </div>
+            <div>
+              <h2>{p.repo}</h2>
+              <dl>
+                <dt>Takes in</dt>
+                <dd>{p.takes}</dd>
+                <dt>Hands on</dt>
+                <dd>{p.gives}</dd>
+                <dt>Checked</dt>
+                <dd>{p.station.checks}</dd>
+              </dl>
+              <a class="go" href={`/platform/${p.slug}/`}>Open this pipeline</a>
+            </div>
+          </article>
+        ))}
+
+        <div class="journey-controls">
+          <button type="button" data-play>Play the journey</button>
+          <span>or pick a stop, or use the arrow keys</span>
+        </div>
+      </div>
+
+      <p class="flow-note">
+        Counts use Indian digit grouping: 39,71,944 is 3,971,944. Use "Number format" at the top to see them in international grouping. All
+        data is synthetic, and every run was on one local machine with 16 threads, not in production.
+      </p>
+    </div>
+  </section>
+
+  {site.introVideo && (
+    <section class="block wrap">
+      <h2>A short introduction</h2>
+      <iframe
+        class="video"
+        src={`https://www.youtube-nocookie.com/embed/${site.introVideo}`}
+        title="Introduction video"
+        loading="lazy"
+        allow="encrypted-media; picture-in-picture"
+        allowfullscreen
+      ></iframe>
+    </section>
+  )}
+
+  <section class="block wrap split">
+    <div>
+      <h2>How the numbers are checked</h2>
+    </div>
+    <div>
+      <p class="lede">
+        Each pipeline ends with a verification script that compares counts across its layers: what was produced
+        against what landed, what landed against what was published. A run is done when every check passes, and
+        the evidence, as check names, counts and hashes, is committed in each repository.
+      </p>
+      <ul class="plain-list" style="margin-top:1.5rem">
+        {projects.map((p) => (
+          <li class={`c-${p.color}`}>
+            <a href={`/platform/${p.slug}/`}>{p.repo}</a>
+            <small>{p.station.checks}</small>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="block wrap split">
+    <div>
+      <h2>Certifications</h2>
+    </div>
+    <div>
+      <CertList items={certifications} />
+      <p style="margin-top:1rem"><a href="/certifications/">All certifications</a></p>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      var root = document.querySelector("[data-journey]");
+      if (!root) return;
+      var stops = Array.prototype.slice.call(root.querySelectorAll(".stop"));
+      var panels = Array.prototype.slice.call(root.querySelectorAll(".panel"));
+      var token = root.querySelector(".token");
+      var play = root.querySelector("[data-play]");
+      var current = 0;
+      var timer = null;
+
+      function show(i, focus) {
+        current = (i + stops.length) % stops.length;
+        stops.forEach(function (s, n) {
+          var on = n === current;
+          s.setAttribute("aria-selected", String(on));
+          s.tabIndex = on ? 0 : -1;
+          panels[n].hidden = !on;
+        });
+        token.style.left = 12.5 + current * 25 + "%";
+        if (focus) stops[current].focus();
+      }
+
+      function stop() {
+        clearInterval(timer);
+        timer = null;
+        play.textContent = "Play the journey";
+      }
+
+      function start() {
+        show(0);
+        play.textContent = "Stop";
+        timer = setInterval(function () {
+          show(current + 1);
+          if (current === stops.length - 1) stop();
+        }, 3200);
+      }
+
+      stops.forEach(function (s, n) {
+        s.addEventListener("click", function () {
+          stop();
+          show(n);
+        });
+        s.addEventListener("keydown", function (e) {
+          if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+            e.preventDefault();
+            stop();
+            show(current + (e.key === "ArrowRight" ? 1 : -1), true);
+          }
+        });
+      });
+
+      play.addEventListener("click", function () {
+        timer ? stop() : start();
+      });
+
+      // "/#platform" links from other pages land on the journey, not below it
+      show(0);
+    })();
+  </script>
+</Base>

@@ -1,0 +1,229 @@
+---
+import Base from "../../layouts/Base.astro";
+import Num from "../../components/Num.astro";
+import { projects } from "../../data/projects.js";
+
+export function getStaticPaths() {
+  return projects.map((p, i) => ({
+    params: { slug: p.slug },
+    props: { p, prev: projects[i - 1] ?? null, next: projects[i + 1] ?? null },
+  }));
+}
+
+const { p, prev, next } = Astro.props;
+---
+<Base title={p.repo} description={p.summary} path={`/platform/${p.slug}/`} tone={p.color}>
+  <section class="band">
+    <div class="wrap">
+      <p class="crumb"><a href="/#platform">Platform</a> / {p.short}</p>
+      <h1>{p.repo}</h1>
+      <p class="hero-sub">{p.summary}</p>
+      <p class="hero-links"><a href={p.github}>Repository on GitHub</a></p>
+    </div>
+  </section>
+
+  {p.video && (
+    <section class="block wrap">
+      <h2>Walkthrough</h2>
+      <iframe
+        class="video"
+        src={`https://www.youtube-nocookie.com/embed/${p.video}`}
+        title={`Walkthrough of ${p.repo}`}
+        loading="lazy"
+        allow="encrypted-media; picture-in-picture"
+        allowfullscreen
+      ></iframe>
+    </section>
+  )}
+
+  <section class="block wrap split">
+    <div>
+      <h2>The problem</h2>
+    </div>
+    <p>{p.problem}</p>
+  </section>
+
+  <section class="block wrap split">
+    <div>
+      <h2>The data path</h2>
+      <p class="lede" style="margin-top:0.75rem">{p.path.length} stages. Open one to see what it does.</p>
+    </div>
+    <ol class="path" data-path>
+      {p.path.map(([stage, detail], i) => (
+        <li class={i === 0 ? "open" : ""}>
+          <button type="button" aria-expanded={i === 0 ? "true" : "false"}>
+            <i>{i + 1}</i>
+            {stage}
+          </button>
+          <p>{detail}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="block wrap">
+    <h2>At scale</h2>
+    <dl class="figures">
+      {p.numbers.map(([figure, plain, label]) => (
+        <div>
+          <dt><Num lakh={figure} intl={plain} /></dt>
+          <dd>{label}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+
+  <section class="block wrap split">
+    <div>
+      <h2>What is proven</h2>
+    </div>
+    <ul class="checks">
+      {p.checks.map((c) => <li>{c}</li>)}
+    </ul>
+  </section>
+
+  <div class="block wrap">
+    <section class="case" data-case>
+      <h2>{p.hard.title}</h2>
+      <div class="case-tabs" role="tablist" aria-label="The story in three steps">
+        {p.hard.rows.map(([k], i) => (
+          <button type="button" role="tab" aria-selected={i === 0 ? "true" : "false"}>{k}</button>
+        ))}
+      </div>
+      {p.hard.rows.map(([k, v], i) => (
+        <p class="case-step" role="tabpanel" hidden={i !== 0}>
+          <b>{k}</b>
+          {v}
+        </p>
+      ))}
+    </section>
+  </div>
+
+  {p.images.length > 0 && (
+    <section class="block wrap">
+      <h2>Screens</h2>
+      <p class="lede" style="margin-bottom:1.25rem">{p.images.length} screens. Open one, then use the arrows or your arrow keys to go through them.</p>
+      <div class="screens">
+        {p.images.map(([file, caption, w, h]) => (
+          <figure>
+            <button type="button" data-zoom={`/images/${p.slug}/${file}`} aria-label={`Open: ${caption}`}>
+              <img src={`/images/${p.slug}/${file}`} alt={caption} width={w} height={h} loading="lazy" />
+            </button>
+            <figcaption>{caption}</figcaption>
+          </figure>
+        ))}
+      </div>
+      <dialog class="lightbox" aria-label="Screens">
+        <div class="lightbox-bar">
+          <span class="lightbox-count"></span>
+          <span class="lightbox-nav">
+            <button type="button" data-step="-1">Previous</button>
+            <button type="button" data-step="1">Next</button>
+            <button type="button" data-close>Close</button>
+          </span>
+        </div>
+        <img alt="" />
+        <p class="lightbox-caption"></p>
+      </dialog>
+    </section>
+  )}
+
+  <section class="block wrap split">
+    <div>
+      <h2>Built with</h2>
+    </div>
+    <ul class="stack">
+      {p.stack.map((s) => <li>{s}</li>)}
+    </ul>
+  </section>
+
+  <nav class="block wrap neighbours" aria-label="Neighbouring pipelines">
+    {prev && (
+      <a class={`c-${prev.color}`} href={`/platform/${prev.slug}/`}>
+        <small>Upstream</small>
+        {prev.repo}
+      </a>
+    )}
+    {next && (
+      <a class={`next c-${next.color}`} href={`/platform/${next.slug}/`}>
+        <small>Downstream</small>
+        {next.repo}
+      </a>
+    )}
+  </nav>
+
+  <script is:inline>
+    (function () {
+      // data path: one stage open at a time
+      var items = Array.prototype.slice.call(document.querySelectorAll("[data-path] li"));
+      items.forEach(function (li) {
+        li.querySelector("button").addEventListener("click", function () {
+          items.forEach(function (other) {
+            var on = other === li;
+            other.classList.toggle("open", on);
+            other.querySelector("button").setAttribute("aria-expanded", String(on));
+          });
+        });
+      });
+
+      // the hard problem: problem, fix, result
+      var box = document.querySelector("[data-case]");
+      if (box) {
+        var tabs = Array.prototype.slice.call(box.querySelectorAll("[role=tab]"));
+        var steps = Array.prototype.slice.call(box.querySelectorAll(".case-step"));
+        tabs.forEach(function (t, n) {
+          t.addEventListener("click", function () {
+            tabs.forEach(function (o, m) {
+              o.setAttribute("aria-selected", String(m === n));
+              steps[m].hidden = m !== n;
+            });
+          });
+        });
+      }
+
+      // screenshots: open one, then step through all of them
+      var dialog = document.querySelector(".lightbox");
+      if (dialog && dialog.showModal) {
+        var shots = Array.prototype.slice.call(document.querySelectorAll("[data-zoom]"));
+        var big = dialog.querySelector("img");
+        var count = dialog.querySelector(".lightbox-count");
+        var caption = dialog.querySelector(".lightbox-caption");
+        var at = 0;
+
+        function open(n) {
+          at = (n + shots.length) % shots.length;
+          var alt = shots[at].querySelector("img").alt;
+          big.src = shots[at].dataset.zoom;
+          big.alt = alt;
+          caption.textContent = alt;
+          count.textContent = at + 1 + " of " + shots.length;
+        }
+
+        shots.forEach(function (b, n) {
+          b.addEventListener("click", function () {
+            open(n);
+            dialog.showModal();
+          });
+        });
+        dialog.querySelectorAll("[data-step]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            open(at + Number(b.dataset.step));
+          });
+        });
+        dialog.querySelector("[data-close]").addEventListener("click", function () {
+          dialog.close();
+        });
+        dialog.addEventListener("keydown", function (e) {
+          if (e.key === "ArrowRight") open(at + 1);
+          if (e.key === "ArrowLeft") open(at - 1);
+        });
+        dialog.addEventListener("click", function (e) {
+          if (e.target === dialog) dialog.close();
+        });
+        dialog.addEventListener("close", function () {
+          shots[at].focus();
+        });
+      }
+    })();
+  </script>
+</Base>
