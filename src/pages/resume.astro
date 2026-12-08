@@ -11,8 +11,8 @@ import { certifications } from "../data/certifications.js";
 const hasPdf = site.resume && fs.existsSync(path.join(process.cwd(), "public", site.resume));
 const tel = site.phone ? `tel:${site.phone.replace(/[^+\d]/g, "")}` : "";
 const bySlug = Object.fromEntries(projects.map((p) => [p.slug, p]));
-// Text between ** and ** in a project point is shown in bold.
-const bold = (t) => t.split(/\*\*(.+?)\*\*/).map((s, i) => (i % 2 ? <strong>{s}</strong> : s));
+// Text between ** and ** in a project point is shown in bold: odd parts of this split are the bold ones.
+const parts = (t) => t.split(/\*\*(.+?)\*\*/);
 const verifyFor = (match) => (match ? (certifications.find((c) => c.name.includes(match)) || {}).verify || "" : "");
 ---
 <Base title="Resume" description={resume.summary.slice(0, 155)} path="/resume/">
@@ -73,7 +73,7 @@ const verifyFor = (match) => (match ? (certifications.find((c) => c.name.include
               <span>{r.tech}</span>
             </div>
             <ul>
-              {r.points.map((t) => <li>{bold(t)}</li>)}
+              {r.points.map((t) => <li>{parts(t).map((s, i) => (i % 2 ? <strong>{s}</strong> : s))}</li>)}
             </ul>
             <p class="resume-links">
               <a href={`/platform/${p.slug}/`} class="no-print">Pipeline page</a>
