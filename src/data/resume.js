@@ -2,7 +2,7 @@
 // when the resume changes, change it here too.
 
 export const resume = {
-  roleLine: "Data Engineer | Hyderabad, India | Open to Remote & Pan-India Relocation",
+  roleLine: "Data Engineer | B.Tech, NITK Surathkal | Hyderabad, India | Open to Remote & Pan-India Relocation",
 
   summary:
     "Certified Data Engineer (Microsoft Fabric, Azure Databricks, Databricks, AWS) and Certified Kubernetes Administrator with 2+ years of engineering experience in regulated pharma at Novartis. Built and scaled an end-to-end data platform of four connected data pipelines (batch lakehouse, streaming, MLOps, RAG) with Python, SQL, Spark, Kafka, Airflow and dbt, processing data for 400K customers, with every stage reconciled against its source and backed by 3,600+ automated tests.",
@@ -28,14 +28,15 @@ export const resume = {
   ],
 
   // "slug" ties each project to its page under /platform/ and to its repository.
+  // Text between ** and ** is shown in bold, as in the resume.
   projects: [
     {
       slug: "batch-lakehouse-marketing-analytics",
       title: "Marketing Lakehouse & Customer Warehouse Reporting Platform",
       tech: "PySpark | Airflow | dbt | Terraform",
       points: [
-        "Built a PySpark lakehouse and PostgreSQL data warehouse for a 400K-customer shop: 7.9M web events, 1.29M orders and a 53M-row daily snapshot through Bronze, Silver and Gold layers into SCD Type 2 dimensions; 29/29 reconciliation checks.",
-        "Cut the warehouse build from 397 to 88 min (4.5x) with fingerprint-identical output via set-based snapshots and deferred foreign keys; a coherence test caught an attribution bug that CI’s small dataset never reached; 82 dbt tests.",
+        "Designed a PySpark lakehouse and PostgreSQL data warehouse for **400K customers**: 7.9M web events, 1.29M orders, a 53M-row daily snapshot through Bronze, Silver and Gold layers into SCD Type 2 dimensions; 29/29 reconciliation checks.",
+        "Cut the warehouse build from **397 to 88 min (4.5x)** with fingerprint-identical output via set-based snapshots and deferred foreign keys; a coherence test caught an attribution bug that CI’s small dataset never reached; 82 dbt tests.",
       ],
     },
     {
@@ -43,8 +44,8 @@ export const resume = {
       title: "Real-Time Event Processing and Feature Serving Pipeline",
       tech: "Kafka | Spark | Airflow | FastAPI",
       points: [
-        "Built a Kafka and Spark Structured Streaming pipeline that processed 3.97M clickstream events for 384K users through Bronze, Silver and Gold layers with zero loss across 31 reconciliation checks, serving per-user features via a REST API.",
-        "Published features to PostgreSQL through a validated atomic table swap with rollback (384K rows restored in under 0.5 s) and proved the dead-letter path catches 120/120 injected bad events across 40 failure types; 338 tests in CI.",
+        "Implemented a Kafka and Spark Structured Streaming pipeline that processed **3.97M clickstream events** for 384K users through medallion layers with zero loss across 31 reconciliation checks, serving per-user features via a paginated REST API.",
+        "Published features to PostgreSQL through a validated atomic table swap with rollback (384K rows restored in under 0.5 s) and proved the dead-letter path catches **120/120 injected bad events** across 40 failure types; 338 tests in CI.",
       ],
     },
     {
@@ -52,8 +53,8 @@ export const resume = {
       title: "MLOps Anomaly Detection and Model Lifecycle Platform",
       tech: "scikit-learn | MLflow | FastAPI | Kubernetes",
       points: [
-        "Built an Isolation Forest pipeline that extracts 1.19M rows from the streaming and lakehouse pipelines, trains one model per entity segment and promotes it only through a 26-check gate with versioned rollback; 59K anomalies flagged per run.",
-        "Cut the drift job’s memory from 5.8 GB to 0.5 GB with byte-identical output to fit a 512 MiB Kubernetes limit; added duplicate-run refusal by row fingerprint, crash-safe model publishing and fault-injection tests; 770+ tests.",
+        "Developed an Isolation Forest pipeline that extracts **1.19M rows** from the streaming and lakehouse pipelines, trains a model per entity segment and promotes it only through a 26-check gate with versioned rollback; 59K anomalies per run.",
+        "Cut the drift job’s memory from **5.8 GB to 0.5 GB** with byte-identical output to fit a 512 MiB Kubernetes limit; added duplicate-run refusal by row fingerprint, crash-safe model publishing and fault-injection tests; 770+ tests.",
       ],
     },
     {
@@ -61,8 +62,8 @@ export const resume = {
       title: "AI Decision Intelligence Layer",
       tech: "RAG | FastAPI | Airflow | Ollama",
       points: [
-        "Built a retrieval-first Q&A service (FastAPI, hybrid BM25 + vector search, reranking, Ollama) over 4,700+ records from three upstream pipelines, orchestrated with Airflow and deployed on Kubernetes (kind) with Prometheus/Grafana.",
-        "Added a relevance gate and grounding validator that refuse off-topic and injected questions before any model call: 56/57 on-topic questions answered (MRR 0.99), 43/43 off-topic refused, validated on a holdout set; 2,500+ tests in CI.",
+        "Built a retrieval-first Q&A service (FastAPI, hybrid BM25 + vector search, reranking, Ollama) over **4,700+ records** from three upstream pipelines, orchestrated with Airflow and deployed on Kubernetes (kind) with Prometheus/Grafana.",
+        "Added a relevance gate and grounding validator that refuse off-topic and injected questions before any model call: 56/57 on-topic questions answered (MRR 0.99), **43/43 off-topic refused**, validated on a holdout set; 2,500+ tests in CI.",
       ],
     },
   ],

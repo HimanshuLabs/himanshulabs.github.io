@@ -11,6 +11,8 @@ import { certifications } from "../data/certifications.js";
 const hasPdf = site.resume && fs.existsSync(path.join(process.cwd(), "public", site.resume));
 const tel = site.phone ? `tel:${site.phone.replace(/[^+\d]/g, "")}` : "";
 const bySlug = Object.fromEntries(projects.map((p) => [p.slug, p]));
+// Text between ** and ** in a project point is shown in bold.
+const bold = (t) => t.split(/\*\*(.+?)\*\*/).map((s, i) => (i % 2 ? <strong>{s}</strong> : s));
 const verifyFor = (match) => (match ? (certifications.find((c) => c.name.includes(match)) || {}).verify || "" : "");
 ---
 <Base title="Resume" description={resume.summary.slice(0, 155)} path="/resume/">
@@ -37,6 +39,18 @@ const verifyFor = (match) => (match ? (certifications.find((c) => c.name.include
     </section>
 
     <section>
+      <h2>Skills</h2>
+      <dl class="resume-skills">
+        {resume.skills.map(([k, v]) => (
+          <>
+            <dt>{k}</dt>
+            <dd>{v}</dd>
+          </>
+        ))}
+      </dl>
+    </section>
+
+    <section>
       <h2>Education</h2>
       <div class="resume-row">
         <strong>{resume.education.school}</strong>
@@ -46,18 +60,6 @@ const verifyFor = (match) => (match ? (certifications.find((c) => c.name.include
         <span>{resume.education.degree}</span>
         <span>{resume.education.place}</span>
       </div>
-    </section>
-
-    <section>
-      <h2>Technical skills</h2>
-      <dl class="resume-skills">
-        {resume.skills.map(([k, v]) => (
-          <>
-            <dt>{k}</dt>
-            <dd>{v}</dd>
-          </>
-        ))}
-      </dl>
     </section>
 
     <section>
@@ -71,7 +73,7 @@ const verifyFor = (match) => (match ? (certifications.find((c) => c.name.include
               <span>{r.tech}</span>
             </div>
             <ul>
-              {r.points.map((t) => <li>{t}</li>)}
+              {r.points.map((t) => <li>{bold(t)}</li>)}
             </ul>
             <p class="resume-links">
               <a href={`/platform/${p.slug}/`} class="no-print">Pipeline page</a>
